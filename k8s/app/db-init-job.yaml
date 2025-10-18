@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-init
+  namespace: app
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: psql
+          image: postgres:16-alpine
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-conn
+                  key: pass
+            - name: PGHOST
+              valueFrom:
+                secretKeyRef:
+                  name: db-conn
+                  key: host
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: db-conn
+                  key: user
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: db-conn
+                  key: name
+            - name: PGSSLMODE
+              value: "require"
+          command: ["sh","-lc"]
+          args:
+            - |
+              psql -v ON_ERROR_STOP=1 <<'SQL'
+              CREATE TABLE IF NOT EXISTS customers(
+                id serial PRIMARY KEY,
+                name text NOT NULL,
+                tier text NOT NULL
+              );
+              INSERT INTO customers(name, tier)
+              VALUES ('Acme Bank','gold'),
+                     ('Contoso Retail','silver'),
+                     ('Fabrikam Health','gold')
+              ON CONFLICT DO NOTHING;
+              SQL

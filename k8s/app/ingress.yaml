@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fastapi-db-ing
+  namespace: app
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /health
+            pathType: Prefix
+            backend:
+              service:
+                name: fastapi-db-svc
+                port:
+                  number: 80
+          - path: /customers
+            pathType: Prefix
+            backend:
+              service:
+                name: fastapi-db-svc
+                port:
+                  number: 80

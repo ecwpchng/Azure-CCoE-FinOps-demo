@@ -1,0 +1,6 @@
+controller:
+  replicaCount: 1
+  service:
+    annotations: {}
+    externalTrafficPolicy: Local
+    type: LoadBalancer
